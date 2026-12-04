@@ -45,9 +45,10 @@ class AccountServiceImpl @Inject constructor(private val auth: FirebaseAuth) : A
       awaitClose { auth.removeAuthStateListener(listener) }
     }
 
-  override suspend fun authenticate(email: String, password: String) {
-    auth.signInWithEmailAndPassword(email, password).await()
-  }
+  override suspend fun authenticate(email: String, password: String): Unit =
+    trace(AUTHENTICATE_TRACE) {
+      auth.signInWithEmailAndPassword(email, password).await()
+    }
 
   override suspend fun sendRecoveryEmail(email: String) {
     auth.sendPasswordResetEmail(email).await()
@@ -57,10 +58,13 @@ class AccountServiceImpl @Inject constructor(private val auth: FirebaseAuth) : A
     auth.signInAnonymously().await()
   }
 
-  override suspend fun linkAccount(email: String, password: String) {
-    val credential = EmailAuthProvider.getCredential(email, password)
-    auth.currentUser!!.linkWithCredential(credential).await()
-  }
+  // Parte 6 (Performance Monitoring): traza personalizada para medir cuánto tarda vincular la cuenta
+  override suspend fun linkAccount(email: String, password: String): Unit =
+    trace(LINK_ACCOUNT_TRACE) {
+      putAttribute("provider", "email")
+      val credential = EmailAuthProvider.getCredential(email, password)
+      auth.currentUser!!.linkWithCredential(credential).await()
+    }
 
   override suspend fun deleteAccount() {
     auth.currentUser!!.delete().await()
@@ -78,5 +82,6 @@ class AccountServiceImpl @Inject constructor(private val auth: FirebaseAuth) : A
 
   companion object {
     private const val LINK_ACCOUNT_TRACE = "linkAccount"
+    private const val AUTHENTICATE_TRACE = "authenticate"
   }
 }
