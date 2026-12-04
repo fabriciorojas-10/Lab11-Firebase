@@ -38,8 +38,10 @@ class TasksViewModel @Inject constructor(
 
   val tasks = storageService.tasks
 
+  // La opción "Edit task" se muestra u oculta según Remote Config
   fun loadTaskOptions() {
-    //TODO
+    val hasEditOption = configurationService.isShowTaskEditButtonConfig
+    options.value = TaskActionOption.getOptions(hasEditOption)
   }
 
   fun onTaskCheckChange(task: Task) {
