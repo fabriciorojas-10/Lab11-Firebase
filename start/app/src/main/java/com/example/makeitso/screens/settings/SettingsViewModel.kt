@@ -33,7 +33,8 @@ class SettingsViewModel @Inject constructor(
   private val accountService: AccountService,
   private val storageService: StorageService
 ) : MakeItSoViewModel(logService) {
-  val uiState = SettingsUiState(isAnonymousAccount = true)
+  // Escucha al usuario actual: si deja de ser anónimo, la pantalla cambia sola
+  val uiState = accountService.currentUser.map { SettingsUiState(it.isAnonymous) }
 
   fun onLoginClick(openScreen: (String) -> Unit) = openScreen(LOGIN_SCREEN)
 
